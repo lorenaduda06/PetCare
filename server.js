@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import pool from "./config/database.js";
+import initDataBase from "./database/init.js";
 
 const server = express();
 server.use(express.json());
@@ -13,6 +14,8 @@ const port = process.env.PORT || 3000;
 
 async function startServer() {
     try {
+        await initDataBase();
+
         await pool.query("SELECT 1");
         console.log("Conexão com o PostgreSQL funcionando.");
 
@@ -22,12 +25,9 @@ async function startServer() {
     }
     catch(error) {
         console.error("Falha ao conectar ao PostgreSQL.");
+        console.error(error);
         process.exit(1);
     }
 }
 
 startServer();
-
-server.listen(port, () => {
-    console.log(`Servidor rodando na porta ${port}.`);
-});
